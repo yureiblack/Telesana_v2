@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String
+  role      Role
+  createdAt DateTime  @default(now())
+
+  patient   Patient?
+  doctor    Doctor?
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+}
+
+model Patient {
+  id      String @id @default(uuid())
+  name    String
+  userId  String @unique
+
+  user     User      @relation(fields: [userId], references: [id])
+  bookings Booking[]
+}
+
+model Doctor {
+  id             String @id @default(uuid())
+  name           String
+  specialization String
+  city           String
+  userId         String @unique
+
+  user         User           @relation(fields: [userId], references: [id])
+  bookings     Booking[]
+  availability Availability[]
+}
+
+model Availability {
+  id        String   @id @default(uuid())
+  doctorId  String
+  startTime DateTime
+  isBooked  Boolean  @default(false)
+
+  doctor  Doctor   @relation(fields: [doctorId], references: [id])
+  booking Booking?
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  patientId      String
+  doctorId       String
+  availabilityId String        @unique
+  status         BookingStatus @default(PENDING)
+  createdAt      DateTime      @default(now())
+
+  patient      Patient      @relation(fields: [patientId], references: [id])
+  doctor       Doctor       @relation(fields: [doctorId], references: [id])
+  availability Availability @relation(fields: [availabilityId], references: [id])
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
