@@ -2,8 +2,6 @@ const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const prisma = require("../config/prisma")
 
-const prisma = new PrismaClient()
-
 async function registerUser({name, email, password, role, specialization, city}){
     if (!email || !password || !role){
         throw new Error("Missing required fields")
@@ -60,7 +58,10 @@ async function registerUser({name, email, password, role, specialization, city})
         user: {
             id: user.id,
             email: user.email,
-            role: user.role
+            role: user.role,
+            profile: user.role === "PATIENT" 
+                ? { id: user.patient.id, name: user.patient.name }
+                : { id: user.doctor.id, name: user.doctor.name, specialization: user.doctor.specialization, city: user.doctor.city }
         }
     }
 }
@@ -103,7 +104,9 @@ async function loginUser({email, password}){
             id: user.id,
             email: user.email,
             role: user.role,
-            profile: user.role === "PATIENT" ? user.patient : user.doctor
+            profile: user.role === "PATIENT" 
+                ? { id: user.patient.id, name: user.patient.name }
+                : { id: user.doctor.id, name: user.doctor.name, specialization: user.doctor.specialization, city: user.doctor.city }
         }
     }
 }
