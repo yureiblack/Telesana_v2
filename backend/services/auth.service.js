@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
-const {PrismaClient} = require("@prisma/client")
+const prisma = require("../config/prisma")
 
 const prisma = new PrismaClient()
 

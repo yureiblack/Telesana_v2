@@ -1,9 +1,9 @@
 const express = require("express")
 const cors = require("cors")
 
-const authRoutes = require("./routes/auth")
-const doctorRoutes = require("./routes/doctor")
-const bookingRoutes = require("./routes/booking")
+const authRoutes = require("./routes/auth.routes")
+const doctorRoutes = require("./routes/doctor.routes")
+const bookingRoutes = require("./routes/booking.routes")
 
 const app = express()
 
